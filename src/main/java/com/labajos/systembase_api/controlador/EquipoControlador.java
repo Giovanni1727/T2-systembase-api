@@ -1,8 +1,12 @@
 package com.labajos.systembase_api.controlador;
 
+import java.net.URI;
 import java.util.List;
-import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+
+import com.labajos.systembase_api.dto.EquipoSolicitud;
 import com.labajos.systembase_api.modelos.Equipo;
 import com.labajos.systembase_api.servicios.EquipoServicio;
 
@@ -17,36 +21,31 @@ public class EquipoControlador {
         this.servicio = servicio;
     }
 
-    // ADMIN: Ve todos los equipos
     @GetMapping
     public List<Equipo> listarTodos() {
         return servicio.listarTodos();
     }
 
-    // CLIENTE: Ve solo los equipos de su empresa
     @GetMapping("/empresa/{empresaId}")
-    public List<Equipo> listarPorEmpresa(@PathVariable Long empresaId) {
+    public List<Equipo> listarPorEmpresa(@PathVariable("empresaId") Long empresaId) {
         return servicio.listarPorEmpresa(empresaId);
     }
 
-    // Crear un nuevo equipo
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Equipo registrar(@RequestBody Equipo equipo) {
-        return servicio.guardar(equipo);
+    public ResponseEntity<Equipo> registrar(@Valid @RequestBody EquipoSolicitud equipo) {
+        Equipo creado = servicio.crear(equipo);
+        URI ubicacion = URI.create("/api/equipos/" + creado.getId());
+        return ResponseEntity.created(ubicacion).body(creado);
     }
 
-    // Editar un equipo existente
     @PutMapping("/{id}")
-    public Equipo actualizar(@PathVariable Long id, @RequestBody Equipo equipoActualizado) {
-        equipoActualizado.setId(id); // Aseguramos que se actualice el correcto
-        return servicio.guardar(equipoActualizado);
+    public Equipo actualizar(@PathVariable("id") Long id, @Valid @RequestBody EquipoSolicitud equipoActualizado) {
+        return servicio.actualizar(id, equipoActualizado);
     }
 
-    // Eliminar por SERIE (Tal como pediste)
     @DeleteMapping("/serie/{serie}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void eliminarPorSerie(@PathVariable String serie) {
+    public ResponseEntity<Void> eliminarPorSerie(@PathVariable("serie") String serie) {
         servicio.eliminarPorSerie(serie);
+        return ResponseEntity.noContent().build();
     }
 }

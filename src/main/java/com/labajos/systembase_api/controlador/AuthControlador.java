@@ -1,7 +1,15 @@
 package com.labajos.systembase_api.controlador;
 
+import java.net.URI;
 import java.util.List;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+
+import com.labajos.systembase_api.dto.LoginRespuesta;
+import com.labajos.systembase_api.dto.LoginSolicitud;
+import com.labajos.systembase_api.dto.UsuarioRespuesta;
+import com.labajos.systembase_api.dto.UsuarioSolicitud;
 import com.labajos.systembase_api.modelos.Usuario;
 import com.labajos.systembase_api.seguridad.SesionFalsa;
 import com.labajos.systembase_api.servicios.AuthServicio;
@@ -19,25 +27,24 @@ public class AuthControlador {
         this.sesionFalsa = sesionFalsa;
     }
 
-    public record LoginRequest(String correo, String password) {}
-    public record LoginResponse(String token, String rol, Long empresaId) {}
-
     @PostMapping("/login")
-    public LoginResponse login(@RequestBody LoginRequest peticion) {
+    public LoginRespuesta login(@Valid @RequestBody LoginSolicitud peticion) {
         Usuario usuario = authServicio.autenticar(peticion.correo(), peticion.password());
         String token = sesionFalsa.crearToken(usuario);
-        
-        return new LoginResponse(token, usuario.getRol(), usuario.getEmpresa().getId());
+        String empresaNombre = usuario.getEmpresa() != null ? usuario.getEmpresa().getNombre() : "";
+
+        return new LoginRespuesta(token, usuario.getRol(), usuario.getEmpresa().getId(), empresaNombre);
     }
 
     @PostMapping("/registro")
-    public Usuario registrarUsuario(@RequestBody Usuario nuevoUsuario) {
-        return authServicio.guardarUsuario(nuevoUsuario);
+    public ResponseEntity<UsuarioRespuesta> registrarUsuario(@Valid @RequestBody UsuarioSolicitud nuevoUsuario) {
+        UsuarioRespuesta creado = authServicio.guardarUsuario(nuevoUsuario);
+        URI ubicacion = URI.create("/api/auth/usuarios/" + creado.id());
+        return ResponseEntity.created(ubicacion).body(creado);
     }
 
-    // NUEVO: Endpoint GET para que el Administrador vea todos los usuarios creados
     @GetMapping("/usuarios")
-    public List<Usuario> listarUsuarios() {
+    public List<UsuarioRespuesta> listarUsuarios() {
         return authServicio.listarUsuarios();
     }
 }

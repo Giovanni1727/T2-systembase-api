@@ -7,4 +7,5 @@ import com.labajos.systembase_api.modelos.Usuario;
 @Repository
 public interface UsuarioRepositorio extends JpaRepository<Usuario, Long> {
     Usuario findByCorreo(String correo);
+    boolean existsByCorreoIgnoreCase(String correo);
 }

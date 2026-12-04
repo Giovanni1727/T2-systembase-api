@@ -6,9 +6,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.labajos.systembase_api.modelos.Equipo;
 
 public interface EquipoRepositorio extends JpaRepository<Equipo, Long> {
-    // Para listar solo los equipos de un Cliente
     List<Equipo> findByEmpresaId(Long empresaId);
-    
-    // Para buscar y eliminar usando la SERIE exacta
     Optional<Equipo> findBySerie(String serie);
+    boolean existsBySerieIgnoreCase(String serie);
+    boolean existsBySerieIgnoreCaseAndIdNot(String serie, Long id);
 }
