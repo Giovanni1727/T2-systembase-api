@@ -22,7 +22,7 @@ public class DatosIniciales implements CommandLineRunner {
     public void run(String... args) throws Exception {
         
         if (empresaRepo.count() == 0) {
-            Empresa systemBase = new Empresa(null, "SystemBase", "11111111111");
+            Empresa systemBase = new Empresa(null, "SystemBase", "00000000000");
             systemBase = empresaRepo.save(systemBase);
 
             
