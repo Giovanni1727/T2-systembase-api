@@ -12,7 +12,6 @@ import com.labajos.systembase_api.servicios.EquipoServicio;
 
 @RestController
 @RequestMapping("/api/equipos")
-@CrossOrigin(origins = "http://localhost:4200")
 public class EquipoControlador {
 
     private final EquipoServicio servicio;

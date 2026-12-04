@@ -16,7 +16,6 @@ import com.labajos.systembase_api.servicios.AuthServicio;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "http://localhost:4200")
 public class AuthControlador {
 
     private final AuthServicio authServicio;
